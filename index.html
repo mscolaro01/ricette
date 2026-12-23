@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#8b3a2b" />
+  <title>Ricette di Nonna</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --text: #1f1b18;
+      --muted: #665d55;
+      --accent: #8b3a2b;
+      --border: #e5ddd2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 1rem;
+      z-index: 10;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+    }
+
+    input[type="search"] {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      font-size: 1rem;
+      border: 0;
+      border-radius: 0.6rem;
+      outline: none;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      padding: 1rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.1rem;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    details {
+      margin-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    ul, ol {
+      margin: 0.35rem 0 0.75rem;
+      padding-left: 1.25rem;
+    }
+
+    .foto {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 0.6rem;
+      margin-bottom: 0.6rem;
+      background: var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ricette di Nonna</h1>
+    <input id="ricerca" type="search" placeholder="Cerca per titolo o ingrediente..." autocomplete="off" />
+  </header>
+
+  <main>
+    <div id="stato" class="status">Caricamento ricette...</div>
+    <div id="lista" style="display: grid; gap: 0.9rem;"></div>
+  </main>
+
+  <script>
+    const statoEl = document.getElementById("stato");
+    const listaEl = document.getElementById("lista");
+    const ricercaEl = document.getElementById("ricerca");
+
+    let ricette = [];
+
+    function normalizza(testo) {
+      return (testo || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "");
+    }
+
+    function render(filtro = "") {
+      const q = normalizza(filtro.trim());
+      const filtrate = q
+        ? ricette.filter((r) => {
+            const blob = [
+              r.titolo,
+              ...(r.ingredienti || []),
+              ...(r.passi || [])
+            ].join(" ");
+            return normalizza(blob).includes(q);
+          })
+        : ricette;
+
+      statoEl.textContent =
+        filtrate.length === 0
+          ? "Nessuna ricetta trovata."
+          : `${filtrate.length} ${filtrate.length === 1 ? "ricetta" : "ricette"}`;
+
+      listaEl.innerHTML = filtrate
+        .map((r) => {
+          const ingredienti = (r.ingredienti || [])
+            .map((ing) => `<li>${escapeHtml(ing)}</li>`)
+            .join("");
+          const passi = (r.passi || [])
+            .map((p) => `<li>${escapeHtml(p)}</li>`)
+            .join("");
+          const fotoHtml = r.foto
+            ? `<img class="foto" src="${escapeAttribute(r.foto)}" alt="${escapeAttribute(r.titolo || "")}" loading="lazy" />`
+            : "";
+
+          return `
+            <article class="card">
+              ${fotoHtml}
+              <h2>${escapeHtml(r.titolo || "Senza titolo")}</h2>
+              <div class="meta">Porzioni: ${escapeHtml(String(r.porzioni ?? "-"))}</div>
+              <details>
+                <summary><button type="button">Apri ingredienti e preparazione</button></summary>
+                <h3>Ingredienti</h3>
+                <ul>${ingredienti}</ul>
+                <h3>Preparazione</h3>
+                <ol>${passi}</ol>
+              </details>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeAttribute(str) {
+      return escapeHtml(str).replaceAll("'", "&#39;");
+    }
+
+    async function caricaRicette() {
+      try {
+        const res = await fetch("./ricette.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const dati = await res.json();
+        ricette = Array.isArray(dati) ? dati : [];
+        render("");
+      } catch (err) {
+        statoEl.textContent = `Errore nel caricamento di ricette.json (${err.message}). Avvia un server locale o usa HTTPS.`;
+      }
+    }
+
+    ricercaEl.addEventListener("input", (e) => render(e.target.value));
+    caricaRicette();
+  </script>
+</body>
+</html>
