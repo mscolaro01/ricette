@@ -117,6 +117,12 @@
     <input id="ricerca" type="search" placeholder="Cerca per titolo o ingrediente..." autocomplete="off" />
   </header>
 
+  <nav id="categorie" class="categorie" aria-label="Categorie"></nav>
+    <details class="indice-box">
+      <summary>Indice rapido</summary>
+      <ul id="indice" class="indice-lista"></ul>
+    </details>
+
   <main>
     <div id="stato" class="status">Caricamento ricette...</div>
     <div id="lista" style="display: grid; gap: 0.9rem;"></div>
@@ -143,7 +149,7 @@
             const blob = [
               r.titolo,
               ...(r.ingredienti || []),
-              ...(r.passi || [])
+              ...(r.procedimento || [])
             ].join(" ");
             return normalizza(blob).includes(q);
           })
@@ -159,7 +165,7 @@
           const ingredienti = (r.ingredienti || [])
             .map((ing) => `<li>${escapeHtml(ing)}</li>`)
             .join("");
-          const passi = (r.passi || [])
+          const procedimento = (r.procedimento || [])
             .map((p) => `<li>${escapeHtml(p)}</li>`)
             .join("");
           const fotoHtml = r.foto

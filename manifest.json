@@ -1,6 +1,6 @@
 {
   "name": "Ricette di Nonna",
-  "short_name": "Nonna",
+  "short_name": "Ricette",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#faf7f2",
