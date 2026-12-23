@@ -3,22 +3,112 @@
     "categoria": "Antipasti, contorni e sfizi",
     "id": "insalate-asparagi",
     "titolo": "Insalate di asparagi selvatici",
-    "porzioni": null,
-    "ingredienti": [],
-    "procedimento":
-    [
-      "Prima cosa si deve eliminare la parte legnosa, (cioè) si spezzano  fin dove si riesce con le mani",
-      "Lessare in acqua lasciandoli croccanti",
-      "Tagliarli della lunghezza di 3-4 cm",
-      "Farli raffreddare e condire con: olio e sale , scaglie di parmigiano, filetti di alici sott'olio, pinoli tostati, capperi (tonno sott'olio facoltativo) peperoncino o pepe a scelta, qualche cucchiaio di aceto, (se piace balsamico) e mollica di pane secco"
+    "introduzione": "Gli asparagi selvatici sono ottimi in molte preparazioni: oltre al classico risotto, sono buoni in insalata con tanti ingredienti a gusto personale. Versione che facevo spesso, quando mio marito li andava a raccogliere in primavera (era una passione per lui andarli a cercare).",
+    "versioni": [
+      {
+        "nome": "Classica",
+        "ingredienti": ["olio e sale", "scaglie di parmigiano", "filetti di alici sott'olio", "pinoli tostati", "capperi", "tonno sott'olio (facoltativo)", "peperoncino o pepe a scelta", "qualche cucchiaio di aceto (se piace balsamico)", "mollica di pane secco"],
+        "procedimento": [
+          "Prima cosa si deve eliminare la parte legnosa (si spezzano  fin dove si riesce con le mani)",
+          "Lessare gli asparagi in acqua lasciandoli croccanti, tagliarli della lunghezza di 3-4 cm, farli raffreddare e condire"
+        ]
+      },
+      {
+        "nome": "Altre versioni",
+        "ingredienti": [
+          "Prima versione: lenticchie, patate lesse e cipolle",
+          "Seconda versione: formaggio greco, o altro formaggio a gusto personale, zucchine e piselli",
+          "Terza versione (con asparagi coltivati): ceci e patate"
+        ],
+        "procedimento": [
+          "Prima cosa si deve eliminare la parte legnosa (si spezzano  fin dove si riesce con le mani)",
+          "Lessare gli asparagi in acqua lasciandoli croccanti, tagliarli della lunghezza di 3-4 cm, farli raffreddare e condire"
+        ]
+      }
     ]
   },
   {
-    "categoria": "Secondi di carne",
-    "id": "ragu-nonna",
-    "titolo": "Ragù della domenica",
-    "porzioni": 4,
-    "ingredienti": ["500 g macinato", "700 ml passata", "1 cipolla"],
-    "procedimento": ["Soffriggi la cipolla.", "Unisci la carne e rosola.", "Cuoci 2 ore a fuoco basso."]
+    "categoria": "Antipasti, contorni e sfizi",
+    "id": "ratatouille-verdure",
+    "titolo": "Ratatouille di verdure",
+    "introduzione": "Viene chiamata (sbagliando) anche caponata, ma è tutta un'altra cosa. Questa è un misto di verdure: peperoni di vari colori, melanzane, cipolle, patate, zucchine, pomodori e erbe aromatiche a gusto personale.",
+    "ingredienti": [],
+    "procedimento": [
+      "Si soffrigge uno spicchio d'aglio, del rosmarino (che verranno eliminati)",
+      "Si soffrigge poco la cipolla, poi i peperoni, poi si uniscono le zucchine e le melanzane si fanno rosolare 10 minuti",
+      "Adesso aggiungere un paio di pomodori tagliati a dadini, aggiustare di sale e pepe, coprire e continuare la cottura fino a quando le verdure risultano teneri ma non scotte",
+      "Per far rimanere le verdure più croccanti, friggo separatamente le patate tagliate a quadretti in olio profondo",
+      "La stessa cosa faccio con le melanzane tagliate a cubetti e tenuti a scolare con poco sale per 20 minuti",
+      "In un altro tegame faccio cuocere le altre verdure e poi unisco tutto insieme",
+      "Alla fine faccio un po' di agrodolce (facoltativo) con 2 cucchiai di zucchero e 2 di aceto e mescolo bene"
+    ]
+  },
+  {
+    "categoria": "Antipasti, contorni e sfizi",
+    "id": "caponata",
+    "titolo": "Caponata classica siciliana",
+    "ingredienti":
+    ["Melanzane", "Cipolla", "Sedano", "Capperi", "Pinoli", "Uva passa", "Olive", "Passata di pomodori o pelati", "Sale e pepe", "Zucchero e aceto"],
+    "procedimento":[
+      "Per prima cosa tagliare le melanzane a tocchetti, spolverizzare di sale e mettere a scolare per mezz'ora",
+      "Asciugare bene e friggere (io preferisco in olio profondo, perché vengono più croccanti)",
+      "In un'altra padella abbastanza capiente, far soffriggere una cipolla per pochi minuti, poi aggiungere il sedano e fare stufare a fuoco basso per 10 minuti",
+      "Infine unire i capperi pinoli, uva passa, olive denocciolate",
+      "Fare insaporire il tutto, aggiungere la passata di pomodoro e farla restringere un pochino",
+      "Fare l'agrodolce sciogliendo in una tazza aceto e zucchero a proprio gusto (di solito in parti uguali) e mescolare il tutto",
+      "Unire le melanzane e lasciare cuocere ancora un 5 minuti a fiamma bassa",
+      "Guarnire con foglie di basilico o menta fresche. Si possono aggiungere anche delle mandorle a lamelle tostati"
+    ]
+  },
+  {
+    "categoria": "Antipasti, contorni e sfizi",
+    "id": "cavolo-cappuccio",
+    "titolo": "Cavolo cappuccio viola",
+    "versioni": [
+      {
+        "nome": "Brasato",
+        "ingredienti": [],
+        "procedimento": [
+          "Lavare e asciugare il cavolo ancora intero dopo aver tolto qualche foglia esterna se dura o maltrattata e tagliarlo a strisce sottilissime",
+          "In una padella abbastanza larga, soffriggere leggermente a scelta tra: cipolla porro, scalogno e se piace aglio e peperoncino",
+          "Mettere il cavolo e girando continuamente farlo appassire a fuoco vivace per 10 minuti circa",
+          "Sfumare col succo di mezzo limone o 2 cucchiai di aceto di vino bianco, o di mele, fare evaporare e salare",
+          "Coprire e cuocere a fuoco medio, altri 10-15 minuti circa: deve rimanere croccante"
+        ]
+      },
+      {
+        "nome": "Gratinato",
+        "ingredienti": [],
+        "procedimento": [
+          "Tagliare a fette di 2 cm circa, spennellare con olio e sistemare in una teglia rivestita con carta forno",
+          "Condire sale e pepe o peperoncino e mettere in forno già a temperatura di 180° per 25 minuti",
+          "A questo punto cospargere il cavolo con: pezzetti di pomodori secchi, pezzetti di acciughe (facoltativi), pochi pinoli noci tritate e altra frutta secca a piacere e scaglie d formaggio",
+          "Rimettere in forno con il grill altri 5 minuti"
+        ]
+      },
+      {
+        "nome": "Gratinato e panato",
+        "ingredienti": [],
+        "procedimento": [
+          "Tagliare a fette di 2 cm circa, spennellare con olio e sistemare in una teglia rivestita con carta forno",
+          "Condire sale e pepe o peperoncino e mettere in forno già a temperatura di 180° per 25 minuti",
+          "A metà cottura, coprire le fette con una panatura fatta con mollica, formaggio grattugiato, scaglie di formaggio e aromi a gusto personale",
+          "Rimettere in forno con il grill altri 5 minuti"
+        ]
+      }
+    ]
+  },
+  {
+    "categoria": "Antipasti, contorni e sfizi",
+    "id": "contorno-sfizioso",
+    "titolo": "Contorno sfizioso: patate, cipolle e finocchietto",
+    "introduzione": "Un piatto che mi ricorda mia nonna materna, lei lo preparava spesso specialmente nelle serate invernali, poi faceva padellate di verdura selvatica che andava a raccogliere lei stessa in campagna, poi la salsiccia fatta in casa tagliata a punta di coltello e fatta asciugare appesa al fresco, poi non mancavano mai olive peperoncini in salamoia e melanzane sottolio. Insomma cose semplici ma genuine. Ricordi che conservo nel cuore ... . Quando la domenica sera ci riunivamo a casa sua, tutti zii e nipoti eravamo una bella famiglia molto unita, e quasi tutte le domeniche andavamo a trovarla e si mangiava tutti insieme, poi si giocava a tombola, o a carte, si raccontavano barzellette, e si rideva tanto. Insomma erano serate bellissime (ancora non c'era il televisore e tanto meno lo smartphone).",
+    "ingredienti": ["4 patate", "2 cipolle", "2 finocchi (anche la barbetta verde tenera)", "1 peperoncino", "sale e pepe", "pinoli", "un po' di capperi"],
+    "procedimento":[
+      "Tagliare i finocchi a fette sottile, le patate a bastoncino, le cipolle non troppo sottili (per non bruciarli)",
+      "Cuocere in tegame con dell'olio, prima i finocchi",
+      "Dopo 10 minuti aggiungere le patate, dopo cipolle, capperi, pinoli e la parte verde dei finocchi (preferibile un mazzetto di finocchietto selvatico)",
+      "Aggiustare di sale e pepe e finire la cottura a fuoco vivace per farli asciugare e rosolare bene"
+    ]
   }
 ]

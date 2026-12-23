@@ -46,7 +46,6 @@
       font-size: 1.25rem;
     }
 
-    /* Pulsante hamburger (3 linee) */
     .hamburger {
       width: 42px;
       height: 42px;
@@ -75,7 +74,6 @@
     .hamburger span::before { position: absolute; top: -6px; }
     .hamburger span::after { position: absolute; top: 6px; }
 
-    /* Sfondo scuro dietro il menu laterale */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -91,7 +89,6 @@
       pointer-events: auto;
     }
 
-    /* Pannello a tendina da sinistra */
     .drawer {
       position: fixed;
       top: 0;
@@ -186,6 +183,25 @@
       gap: 0.9rem;
     }
 
+    .intro-app {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      padding: 0.9rem 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .intro-app p {
+      margin: 0;
+    }
+
+    .intro-ricetta {
+      margin: 0.5rem 0 0;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
     .status {
       color: var(--muted);
       font-size: 0.9rem;
@@ -223,6 +239,36 @@
       margin-top: 0.75rem;
       border-top: 1px solid var(--border);
       padding-top: 0.75rem;
+    }
+
+    .versioni-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.75rem 0;
+    }
+
+    .versione-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .versione-btn.attiva {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .versione-nota {
+      margin: 0.25rem 0 0.65rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
     }
 
     ul, ol {
@@ -277,11 +323,16 @@
   </aside>
 
   <main>
+    <section class="intro-app" aria-label="Introduzione">
+      <p>Raccolta delle ricette di Nonna Lilla.</p>
+    </section>
     <div id="stato" class="status">Caricamento ricette...</div>
     <div id="lista" style="display: grid; gap: 0.9rem;"></div>
   </main>
 
   <script>
+    const MAX_VERSIONI = 3;
+
     const statoEl = document.getElementById("stato");
     const listaEl = document.getElementById("lista");
     const ricercaEl = document.getElementById("ricerca");
@@ -293,6 +344,7 @@
 
     let ricette = [];
     let categoriaAttiva = "tutte";
+    const versioneSelezionata = new Map();
 
     function apriMenu() {
       drawerEl.classList.add("aperta");
@@ -315,6 +367,35 @@
         .toLowerCase()
         .normalize("NFD")
         .replace(/\p{Diacritic}/gu, "");
+    }
+
+    function ottieniChiaveRicetta(ricetta, indiceFallback) {
+      return String(ricetta.id ?? ricetta.titolo ?? indiceFallback);
+    }
+
+    function ottieniVersioni(ricetta) {
+      if (Array.isArray(ricetta.versioni) && ricetta.versioni.length > 0) {
+        return ricetta.versioni.slice(0, MAX_VERSIONI).map((v, idx) => ({
+          nome: v.nome || `Versione ${idx + 1}`,
+          note: v.note || "",
+          ingredienti: Array.isArray(v.ingredienti) ? v.ingredienti : [],
+          procedimento: Array.isArray(v.procedimento) ? v.procedimento : []
+        }));
+      }
+
+      return [{
+        nome: "Versione classica",
+        note: "",
+        ingredienti: Array.isArray(ricetta.ingredienti) ? ricetta.ingredienti : [],
+        procedimento: Array.isArray(ricetta.procedimento) ? ricetta.procedimento : []
+      }];
+    }
+
+    function formattaMeta(ricetta, versioni) {
+      const parti = [];
+      if (ricetta.categoria) parti.push(escapeHtml(ricetta.categoria));
+      if (versioni.length > 1) parti.push(`${versioni.length} versioni`);
+      return parti.join(" · ");
     }
 
     function renderCategorie() {
@@ -346,23 +427,94 @@
       });
     }
 
+    function renderDettaglioVersione(ricetta, indiceRicetta, indiceVersione) {
+      const versioni = ottieniVersioni(ricetta);
+      const idx = Math.min(Math.max(indiceVersione, 0), versioni.length - 1);
+      const versione = versioni[idx];
+
+      const ingredienti = versione.ingredienti
+        .map((ing) => `<li>${escapeHtml(ing)}</li>`)
+        .join("");
+      const procedimento = versione.procedimento
+        .map((p) => `<li>${escapeHtml(p)}</li>`)
+        .join("");
+
+      const selettoreHtml = versioni.length > 1
+        ? `
+          <div class="versioni-bar" role="tablist" aria-label="Versioni di ${escapeAttribute(ricetta.titolo || "ricetta")}">
+            ${versioni.map((v, i) => `
+              <button
+                type="button"
+                role="tab"
+                aria-selected="${i === idx ? "true" : "false"}"
+                class="versione-btn ${i === idx ? "attiva" : ""}"
+                data-ricetta-idx="${indiceRicetta}"
+                data-versione-idx="${i}"
+              >${escapeHtml(v.nome)}</button>
+            `).join("")}
+          </div>
+        `
+        : "";
+
+      const notaHtml = versione.note
+        ? `<p class="versione-nota">${escapeHtml(versione.note)}</p>`
+        : "";
+
+      return `
+        ${selettoreHtml}
+        ${notaHtml}
+        <h3>Ingredienti</h3>
+        <ul>${ingredienti}</ul>
+        <h3>Preparazione</h3>
+        <ul>${procedimento}</ul>
+      `;
+    }
+
+    function associaListenerVersioni(radice) {
+      radice.querySelectorAll(".versione-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rIdx = Number(btn.dataset.ricettaIdx);
+          const vIdx = Number(btn.dataset.versioneIdx);
+          const ricetta = ricette[rIdx];
+          if (!ricetta) return;
+
+          const chiave = ottieniChiaveRicetta(ricetta, rIdx);
+          versioneSelezionata.set(chiave, vIdx);
+
+          const contenitore = btn.closest(".dettaglio-versione");
+          if (contenitore) {
+            contenitore.innerHTML = renderDettaglioVersione(ricetta, rIdx, vIdx);
+            associaListenerVersioni(contenitore);
+          }
+        });
+      });
+    }
+
     function render(filtro = "") {
       const q = normalizza(filtro.trim());
-      const filtrate = ricette.filter((r) => {
-        const matchCat =
-          categoriaAttiva === "tutte" ||
-          normalizza(r.categoria) === normalizza(categoriaAttiva);
-        if (!matchCat) return false;
+      const filtrate = ricette
+        .map((r, indiceOriginale) => ({ r, indiceOriginale }))
+        .filter(({ r }) => {
+          const matchCat =
+            categoriaAttiva === "tutte" ||
+            normalizza(r.categoria) === normalizza(categoriaAttiva);
+          if (!matchCat) return false;
 
-        if (!q) return true;
-        const blob = [
-          r.titolo,
-          r.categoria,
-          ...(r.ingredienti || []),
-          ...(r.procedimento || [])
-        ].join(" ");
-        return normalizza(blob).includes(q);
-      });
+          if (!q) return true;
+          const versioni = ottieniVersioni(r);
+          const blob = [
+            r.titolo,
+            r.introduzione,
+            r.categoria,
+            ...versioni.flatMap((v) => [
+              v.nome,
+              v.note,
+              ...v.ingredienti,
+              ...v.procedimento
+            ])
+          ].join(" ");
+          return normalizza(blob).includes(q);
+        });
 
       const suffissoCat = categoriaAttiva === "tutte" ? "" : ` in "${categoriaAttiva}"`;
       statoEl.textContent =
@@ -371,36 +523,43 @@
           : `${filtrate.length} ${filtrate.length === 1 ? "ricetta" : "ricette"}${suffissoCat}`;
 
       listaEl.innerHTML = filtrate
-        .map((r) => {
-          const ingredienti = (r.ingredienti || [])
-            .map((ing) => `<li>${escapeHtml(ing)}</li>`)
-            .join("");
-          const procedimento = (r.procedimento || [])
-            .map((p) => `<li>${escapeHtml(p)}</li>`)
-            .join("");
+        .map(({ r, indiceOriginale }) => {
+          const chiave = ottieniChiaveRicetta(r, indiceOriginale);
+          const versioni = ottieniVersioni(r);
+          const idxAttivo = Math.min(
+            versioneSelezionata.get(chiave) ?? 0,
+            versioni.length - 1
+          );
+
           const fotoHtml = r.foto
             ? `<img class="foto" src="${escapeAttribute(r.foto)}" alt="${escapeAttribute(r.titolo || "")}" loading="lazy" />`
             : "";
-          const catMeta = r.categoria ? ` · ${escapeHtml(r.categoria)}` : "";
+          const introHtml = r.introduzione
+            ? `<p class="intro-ricetta">${escapeHtml(r.introduzione)}</p>`
+            : "";
+          const metaTesto = formattaMeta(r, versioni);
+          const metaHtml = metaTesto ? `<div class="meta">${metaTesto}</div>` : "";
 
           return `
-            <article class="card">
+            <article class="card" data-ricetta-chiave="${escapeAttribute(chiave)}">
               ${fotoHtml}
               <h2>${escapeHtml(r.titolo || "Senza titolo")}</h2>
-              <div class="meta">Porzioni: ${escapeHtml(String(r.porzioni ?? "-"))}${catMeta}</div>
+              ${metaHtml}
+              ${introHtml}
               <details>
                 <summary class="btn-summary">
                   <span class="label-apri"><strong>Apri ricetta</strong></span>
                 </summary>
-                <h3>Ingredienti</h3>
-                <ul>${ingredienti}</ul>
-                <h3>Preparazione</h3>
-                <ol>${procedimento}</ol>
+                <div class="dettaglio-versione" data-ricetta-idx="${indiceOriginale}">
+                  ${renderDettaglioVersione(r, indiceOriginale, idxAttivo)}
+                </div>
               </details>
             </article>
           `;
         })
         .join("");
+
+      associaListenerVersioni(listaEl);
     }
 
     function escapeHtml(str) {
