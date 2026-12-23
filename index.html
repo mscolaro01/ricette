@@ -8,15 +8,15 @@
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg: #faf7f2;
+      --bg: #f4f5f7;
       --card: #ffffff;
       --text: #1f1b18;
       --muted: #665d55;
-      --accent: #8b3a2b;
-      --border: #e5ddd2;
+      --accent: #009dffd6;
+      --border: #b6c3dedf;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -31,22 +31,151 @@
       top: 0;
       background: var(--accent);
       color: #fff;
-      padding: 1rem;
+      padding: 0.85rem 1rem;
       z-index: 10;
     }
 
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
     h1 {
-      margin: 0 0 0.75rem;
+      margin: 0;
       font-size: 1.25rem;
     }
 
-    input[type="search"] {
-      width: 100%;
-      padding: 0.75rem 0.9rem;
-      font-size: 1rem;
+    /* Pulsante hamburger (3 linee) */
+    .hamburger {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 0.5rem;
+      cursor: pointer;
       border: 0;
+    }
+
+    .hamburger span,
+    .hamburger span::before,
+    .hamburger span::after {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      content: "";
+      position: relative;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .hamburger span::before { position: absolute; top: -6px; }
+    .hamburger span::after { position: absolute; top: 6px; }
+
+    /* Sfondo scuro dietro il menu laterale */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 20;
+    }
+
+    .backdrop.visibile {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Pannello a tendina da sinistra */
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: min(300px, 84vw);
+      height: 100dvh;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 1rem;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 30;
+      overflow-y: auto;
+    }
+
+    .drawer.aperta {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .chiudi-btn {
+      background: transparent;
+      color: var(--text);
+      font-size: 1.4rem;
+      line-height: 1;
+      padding: 0.25rem 0.5rem;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .drawer-search {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 0.6rem;
       outline: none;
+      margin-bottom: 0.9rem;
+    }
+
+    .drawer-search:focus {
+      border-color: var(--accent);
+    }
+
+    .categorie-lista {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .cat-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 0.5rem;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .cat-btn:hover {
+      background: var(--bg);
+    }
+
+    .cat-btn.attiva {
+      background: var(--accent);
+      color: #fff;
     }
 
     main {
@@ -113,15 +242,39 @@
 </head>
 <body>
   <header>
-    <h1>Ricette di Nonna Lilla</h1>
-    <input id="ricerca" type="search" placeholder="Cerca per titolo o ingrediente..." autocomplete="off" />
+    <div class="header-top">
+      <button
+        id="menu-btn"
+        class="hamburger"
+        type="button"
+        aria-label="Apri menu categorie e ricerca"
+        aria-controls="drawer"
+        aria-expanded="false"
+      >
+        <span></span>
+      </button>
+      <h1>Ricette di Nonna Lilla</h1>
+    </div>
   </header>
 
-  <nav id="categorie" class="categorie" aria-label="Categorie"></nav>
-    <details class="indice-box">
-      <summary>Indice rapido</summary>
-      <ul id="indice" class="indice-lista"></ul>
-    </details>
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <aside id="drawer" class="drawer" aria-label="Ricerca e categorie">
+    <div class="drawer-header">
+      <h2>Menu</h2>
+      <button id="chiudi-btn" class="chiudi-btn" type="button" aria-label="Chiudi menu">&times;</button>
+    </div>
+    <input
+      id="ricerca"
+      class="drawer-search"
+      type="search"
+      placeholder="Cerca per titolo o ingrediente..."
+      autocomplete="off"
+    />
+    <nav aria-label="Categorie">
+      <ul id="categorie" class="categorie-lista"></ul>
+    </nav>
+  </aside>
 
   <main>
     <div id="stato" class="status">Caricamento ricette...</div>
@@ -132,8 +285,30 @@
     const statoEl = document.getElementById("stato");
     const listaEl = document.getElementById("lista");
     const ricercaEl = document.getElementById("ricerca");
+    const menuBtn = document.getElementById("menu-btn");
+    const chiudiBtn = document.getElementById("chiudi-btn");
+    const drawerEl = document.getElementById("drawer");
+    const backdropEl = document.getElementById("backdrop");
+    const categorieEl = document.getElementById("categorie");
 
     let ricette = [];
+    let categoriaAttiva = "tutte";
+
+    function apriMenu() {
+      drawerEl.classList.add("aperta");
+      backdropEl.hidden = false;
+      requestAnimationFrame(() => backdropEl.classList.add("visibile"));
+      menuBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function chiudiMenu() {
+      drawerEl.classList.remove("aperta");
+      backdropEl.classList.remove("visibile");
+      menuBtn.setAttribute("aria-expanded", "false");
+      setTimeout(() => {
+        if (!drawerEl.classList.contains("aperta")) backdropEl.hidden = true;
+      }, 200);
+    }
 
     function normalizza(testo) {
       return (testo || "")
@@ -142,23 +317,58 @@
         .replace(/\p{Diacritic}/gu, "");
     }
 
+    function renderCategorie() {
+      const uniche = Array.from(
+        new Set(
+          ricette
+            .map((r) => (r.categoria || "").trim())
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b, "it"));
+
+      const voci = ["tutte", ...uniche];
+
+      categorieEl.innerHTML = voci
+        .map((cat) => {
+          const etichetta = cat === "tutte" ? "Tutte le ricette" : cat;
+          const classe = cat === categoriaAttiva ? "cat-btn attiva" : "cat-btn";
+          return `<li><button type="button" class="${classe}" data-cat="${escapeAttribute(cat)}">${escapeHtml(etichetta)}</button></li>`;
+        })
+        .join("");
+
+      categorieEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          categoriaAttiva = btn.dataset.cat;
+          renderCategorie();
+          render(ricercaEl.value);
+          chiudiMenu();
+        });
+      });
+    }
+
     function render(filtro = "") {
       const q = normalizza(filtro.trim());
-      const filtrate = q
-        ? ricette.filter((r) => {
-            const blob = [
-              r.titolo,
-              ...(r.ingredienti || []),
-              ...(r.procedimento || [])
-            ].join(" ");
-            return normalizza(blob).includes(q);
-          })
-        : ricette;
+      const filtrate = ricette.filter((r) => {
+        const matchCat =
+          categoriaAttiva === "tutte" ||
+          normalizza(r.categoria) === normalizza(categoriaAttiva);
+        if (!matchCat) return false;
 
+        if (!q) return true;
+        const blob = [
+          r.titolo,
+          r.categoria,
+          ...(r.ingredienti || []),
+          ...(r.procedimento || [])
+        ].join(" ");
+        return normalizza(blob).includes(q);
+      });
+
+      const suffissoCat = categoriaAttiva === "tutte" ? "" : ` in "${categoriaAttiva}"`;
       statoEl.textContent =
         filtrate.length === 0
-          ? "Nessuna ricetta trovata."
-          : `${filtrate.length} ${filtrate.length === 1 ? "ricetta" : "ricette"}`;
+          ? `Nessuna ricetta trovata${suffissoCat}.`
+          : `${filtrate.length} ${filtrate.length === 1 ? "ricetta" : "ricette"}${suffissoCat}`;
 
       listaEl.innerHTML = filtrate
         .map((r) => {
@@ -171,14 +381,17 @@
           const fotoHtml = r.foto
             ? `<img class="foto" src="${escapeAttribute(r.foto)}" alt="${escapeAttribute(r.titolo || "")}" loading="lazy" />`
             : "";
+          const catMeta = r.categoria ? ` · ${escapeHtml(r.categoria)}` : "";
 
           return `
             <article class="card">
               ${fotoHtml}
               <h2>${escapeHtml(r.titolo || "Senza titolo")}</h2>
-              <div class="meta">Porzioni: ${escapeHtml(String(r.porzioni ?? "-"))}</div>
+              <div class="meta">Porzioni: ${escapeHtml(String(r.porzioni ?? "-"))}${catMeta}</div>
               <details>
-                <summary><button type="button">Apri ingredienti e preparazione</button></summary>
+                <summary class="btn-summary">
+                  <span class="label-apri"><strong>Apri ricetta</strong></span>
+                </summary>
                 <h3>Ingredienti</h3>
                 <ul>${ingredienti}</ul>
                 <h3>Preparazione</h3>
@@ -208,12 +421,19 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const dati = await res.json();
         ricette = Array.isArray(dati) ? dati : [];
+        renderCategorie();
         render("");
       } catch (err) {
         statoEl.textContent = `Errore nel caricamento di ricette.json (${err.message}). Avvia un server locale o usa HTTPS.`;
       }
     }
 
+    menuBtn.addEventListener("click", apriMenu);
+    chiudiBtn.addEventListener("click", chiudiMenu);
+    backdropEl.addEventListener("click", chiudiMenu);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") chiudiMenu();
+    });
     ricercaEl.addEventListener("input", (e) => render(e.target.value));
     caricaRicette();
   </script>
